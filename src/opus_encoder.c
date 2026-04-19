@@ -673,12 +673,14 @@ static int estimate_dred_bitrate(int q0, int dQ, int qmax, int duration, opus_in
    /* Signaling DRED costs 3 bytes. */
    bits = 8*(3+DRED_EXPERIMENTAL_BYTES);
    /* Approximation for the size of the IS. */
-   bits += 50.f+dred_bits_table[q0];
+   // bits += 50.f+dred_bits_table[q0];
+   bits += 50.f + 51.5f; // dangnp add this
    dred_chunks = IMIN((duration+5)/4, DRED_NUM_REDUNDANCY_FRAMES/2);
    if (target_chunks != NULL) *target_chunks = 0;
    for (i=0;i<dred_chunks;i++) {
-      int q = compute_quantizer(q0, dQ, qmax, i);
-      bits += dred_bits_table[q];
+      // int q = compute_quantizer(q0, dQ, qmax, i);
+      // bits += dred_bits_table[q];
+      bits += 51.5f; // dangnp add this
       if (target_chunks != NULL && bits < target_bits) *target_chunks = i+1;
    }
    return (int)floor(.5f+bits);
@@ -707,13 +709,14 @@ static opus_int32 compute_dred_bitrate(OpusEncoder *st, opus_int32 bitrate_bps, 
    /* Account for the fact that longer packets require less redundancy. */
    dred_frac = dred_frac/(dred_frac + (1-dred_frac)*(frame_size*50.f)/st->Fs);
    /* Approximate fit based on a few experiments. Could probably be improved. */
-   q0 = IMIN(15, IMAX(4, 51 - 3*EC_ILOG(IMAX(1, bitrate_bps-bitrate_offset))));
-   dQ = bitrate_bps-bitrate_offset > 36000 ? 3 : 5;
-   qmax = 15;
+   // q0 = IMIN(15, IMAX(4, 51 - 3*EC_ILOG(IMAX(1, bitrate_bps-bitrate_offset))));
+   // dQ = bitrate_bps-bitrate_offset > 36000 ? 3 : 5;
+   // qmax = 15;
    target_dred_bitrate = IMAX(0, (int)(dred_frac*(bitrate_bps-bitrate_offset)));
    if (st->dred_duration > 0) {
       opus_int32 target_bits = bitrate_to_bits(target_dred_bitrate, st->Fs, frame_size);
-      max_dred_bits = estimate_dred_bitrate(q0, dQ, qmax, st->dred_duration, target_bits, &target_chunks);
+      // max_dred_bits = estimate_dred_bitrate(q0, dQ, qmax, st->dred_duration, target_bits, &target_chunks);
+      max_dred_bits = estimate_dred_bitrate(0, 0, 0, st->dred_duration, target_bits, &target_chunks);
    } else {
       max_dred_bits = 0;
       target_chunks=0;

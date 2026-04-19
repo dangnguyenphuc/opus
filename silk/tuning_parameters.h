@@ -75,7 +75,7 @@ POSSIBILITY OF SUCH DAMAGE.
 #define SPEECH_ACTIVITY_DTX_THRES                       0.05f
 
 /* Speech Activity LBRR enable threshold */
-#define LBRR_SPEECH_ACTIVITY_THRES                      0.3f
+#define LBRR_SPEECH_ACTIVITY_THRES                      0.15f  // dangnp just lower this value from 0.3f
 
 /*************************/
 /* Perceptual parameters */
@@ -85,7 +85,7 @@ POSSIBILITY OF SUCH DAMAGE.
 #define BG_SNR_DECR_dB                                  2.0f
 
 /* factor for reducing quantization noise during voiced speech */
-#define HARM_SNR_INCR_dB                                2.0f
+#define HARM_SNR_INCR_dB                                3.5f  // dangnp just increase this value from 2.0f to 3.5f
 
 /* factor for reducing quantization noise for unvoiced sparse signals */
 #define SPARSE_SNR_INCR_dB                              2.0f
@@ -130,7 +130,7 @@ POSSIBILITY OF SUCH DAMAGE.
 #define SUBFR_SMTH_COEF                                 0.4f
 
 /* parameters defining the R/D tradeoff in the residual quantizer */
-#define LAMBDA_OFFSET                                   1.2f
+#define LAMBDA_OFFSET                                   1.5f
 #define LAMBDA_SPEECH_ACT                               -0.2f
 #define LAMBDA_DELAYED_DECISIONS                        -0.05f
 #define LAMBDA_INPUT_QUALITY                            -0.1f
