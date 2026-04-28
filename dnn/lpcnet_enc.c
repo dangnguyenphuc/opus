@@ -196,7 +196,7 @@ void compute_frame_features(LPCNetEncState *st, const float *in, int arch) {
   st->features[NB_BANDS + 1] = frame_corr-.5f;
 }
 
-void preemphasis(float *y, float *mem, const float *x, float coef, int N) {
+void opus_preemphasis(float *y, float *mem, const float *x, float coef, int N) {
   int i;
   for (i=0;i<N;i++) {
     float yi;
@@ -207,7 +207,7 @@ void preemphasis(float *y, float *mem, const float *x, float coef, int N) {
 }
 
 static int lpcnet_compute_single_frame_features_impl(LPCNetEncState *st, float *x, float features[NB_TOTAL_FEATURES], int arch) {
-  preemphasis(x, &st->mem_preemph, x, PREEMPHASIS, FRAME_SIZE);
+  opus_preemphasis(x, &st->mem_preemph, x, PREEMPHASIS, FRAME_SIZE);
   compute_frame_features(st, x, arch);
   OPUS_COPY(features, &st->features[0], NB_TOTAL_FEATURES);
   return 0;
