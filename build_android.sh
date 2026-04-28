@@ -2,8 +2,11 @@
 set -euo pipefail
 
 # ===== INPUT CHECK =====
-if [[ $# -ne 1 ]]; then
-  echo "Usage: $0 [arm64|armv7a]"
+if [[ $# -lt 1 ]]; then
+  echo "Usage: $0 [arm64|armv7a] [extra cmake args: \n
+  -DOPUS_DRED=ON/OFF\n
+  -DOPUS_DEEP_PLC=ON|OFF\n
+  -DOPUS_OSCE=ON|OFF]"
   exit 1
 fi
 
@@ -15,10 +18,16 @@ case "$1" in
     ARCH="armeabi-v7a"
     ;;
   *)
-    echo "Usage: $0 [arm64|armv7a]"
+    echo "Usage: $0 [arm64|armv7a] [extra cmake args:
+  -DOPUS_DRED=ON/OFF
+  -DOPUS_DEEP_PLC=ON/OFF
+  -DOPUS_OSCE=ON/OFF]"
     exit 1
     ;;
 esac
+
+# Shift to leave only extra cmake args in $@
+shift
 
 # ===== CONFIG =====
 NDK="${NDK:-/home/dangnp/tools/android-ndk/android-ndk-r25c}"
@@ -45,12 +54,10 @@ cmake -S "$OPUS_SRC_DIR" -B "$BUILD_DIR" \
     -DANDROID_PLATFORM=android-$API \
     -DBUILD_SHARED_LIBS=ON \
     -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-    -DOPUS_DRED=OFF \
-    -DOPUS_DEEP_PLC=ON \
-    -DOPUS_OSCE=OFF \
     -DOPUS_BUILD_PROGRAMS=OFF \
     -DCMAKE_INSTALL_PREFIX="$PREFIX_DIR" \
-    -DCMAKE_BUILD_TYPE=Release
+    -DCMAKE_BUILD_TYPE=Release \
+    "$@"
 
 # ===== BUILD =====
 cmake --build "$BUILD_DIR" --parallel "$(nproc)"
