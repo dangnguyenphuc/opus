@@ -306,8 +306,13 @@ int dred_encode_silk_frame(DREDEnc *enc, unsigned char *buf, int max_chunks, int
     }
     if (!delayed_dred) enc->last_extra_dred_offset = extra_dred_offset;
 
+    int white_noise_limit = IMIN(2*max_chunks, enc->latents_buffer_fill - latent_offset - 1);
+    int is_white_noise = (extra_dred_offset >= white_noise_limit);
+
     /* entropy coding of state and latents */
     ec_enc_init(&ec_encoder, buf, max_bytes);
+    ec_enc_uint(&ec_encoder, is_white_noise, 2);
+
     ec_enc_uint(&ec_encoder, q0, 16);
     ec_enc_uint(&ec_encoder, dQ, 8);
     total_offset = 16 - (enc->dred_offset - extra_dred_offset*8);

@@ -1545,7 +1545,7 @@ void opus_dred_free(OpusDRED *dec)
 #endif
 }
 
-int opus_dred_parse(OpusDREDDecoder *dred_dec, OpusDRED *dred, const unsigned char *data, opus_int32 len, opus_int32 max_dred_samples, opus_int32 sampling_rate, int *dred_end, int defer_processing)
+int opus_dred_parse(OpusDREDDecoder *dred_dec, OpusDRED *dred, const unsigned char *data, opus_int32 len, opus_int32 max_dred_samples, opus_int32 sampling_rate, int *dred_end, int defer_processing, int *is_white_noise)
 {
 #ifdef ENABLE_DRED
    const unsigned char *payload;
@@ -1561,6 +1561,17 @@ int opus_dred_parse(OpusDREDDecoder *dred_dec, OpusDRED *dred, const unsigned ch
    {
       int offset;
       int min_feature_frames;
+      ec_dec ec;
+      int wn_flag;
+
+      ec_dec_init(&ec, (unsigned char*)payload, payload_len);
+      wn_flag = ec_dec_uint(&ec, 2);
+      if (is_white_noise) *is_white_noise = wn_flag;
+      if (wn_flag) {
+         if (dred_end) *dred_end = 0;
+         return 0;
+      }
+
       offset = 100*max_dred_samples/sampling_rate;
       min_feature_frames = IMIN(2 + offset, 2*DRED_NUM_REDUNDANCY_FRAMES);
       dred_ec_decode(dred, payload, payload_len, min_feature_frames, dred_frame_offset);
